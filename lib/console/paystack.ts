@@ -7,11 +7,17 @@ const secret = () => {
   return k;
 };
 
-export async function initializeTransaction(p: { email: string; amountKobo: number; reference: string; callbackUrl: string; metadata: Record<string, string> }) {
+export async function initializeTransaction(p: {
+  email: string; amountKobo: number; reference: string; callbackUrl: string;
+  metadata: Record<string, string>; currency?: string;
+}) {
   const res = await fetch(`${API}/transaction/initialize`, {
     method: "POST",
     headers: { Authorization: `Bearer ${secret()}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ email: p.email, amount: p.amountKobo, currency: "NGN", reference: p.reference, callback_url: p.callbackUrl, metadata: p.metadata }),
+    body: JSON.stringify({
+      email: p.email, amount: p.amountKobo, currency: p.currency ?? (process.env.PAYSTACK_CURRENCY === "USD" ? "USD" : "NGN"),
+      reference: p.reference, callback_url: p.callbackUrl, metadata: p.metadata,
+    }),
     cache: "no-store",
   });
   const json = await res.json().catch(() => null);
