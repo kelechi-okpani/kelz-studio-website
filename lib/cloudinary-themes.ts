@@ -45,7 +45,9 @@ class CloudinaryApiError extends Error {
   }
 }
 
-const CACHE_SECONDS = 3600; // visitors get cached data for 1 hour
+
+export const revalidate = 300;
+const CACHE_SECONDS = 300; // visitors get cached data for 1 hour
 const COOL_DOWN_MS = 60_000; // after a failure, don't retry for 60s
 const REQUEST_TIMEOUT_MS = 8000;
 
