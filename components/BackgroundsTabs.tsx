@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { Download, Film, Image as ImageIcon, Layers } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ChevronDown,
+  Download,
+  Film,
+  Image as ImageIcon,
+  Layers,
+  Loader2,
+} from "lucide-react";
 import type { LiveThemeAsset } from "@/lib/cloudinary-themes";
 
 type BackgroundTab = "images" | "videos" | "lower-thirds";
@@ -10,7 +17,10 @@ interface BackgroundsTabsProps {
   imageBackgrounds: LiveThemeAsset[];
   videoBackgrounds: LiveThemeAsset[];
   lowerThirds: LiveThemeAsset[];
+  pageSize?: number;
 }
+
+const DEFAULT_PAGE_SIZE = 9;
 
 function BackgroundCard({
   item,
@@ -71,14 +81,14 @@ function BackgroundCard({
           <h3 className="truncate text-sm font-semibold text-fg transition-colors group-hover:text-brand dark:group-hover:text-glow">
             {item.title}
           </h3>
-          <p className="truncate text-[11px] text-muted">{item.category}</p>
+          <p className="truncate text-[10px] text-muted">{item.category}</p>
         </div>
 
         <a
           href={item.downloadUrl}
           download={item.downloadFileName}
           aria-label={`Download ${item.title}`}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-xs font-semibold text-on-brand transition-all duration-200 hover:scale-[1.03]"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-xs font-semibold text-on-brand transition-all duration-200 hover:scale-[1.03] active:scale-[0.98]"
         >
           <Download size={12} />
           {item.format}
@@ -92,8 +102,11 @@ export function BackgroundsTabs({
   imageBackgrounds,
   videoBackgrounds,
   lowerThirds,
+  pageSize = DEFAULT_PAGE_SIZE,
 }: BackgroundsTabsProps) {
   const [activeTab, setActiveTab] = useState<BackgroundTab>("images");
+  const [visibleCount, setVisibleCount] = useState(pageSize);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const tabConfig: Array<{
     key: BackgroundTab;
@@ -132,6 +145,38 @@ export function BackgroundsTabs({
   const current =
     tabConfig.find((t) => t.key === activeTab) ?? tabConfig[0];
 
+  const visibleItems = current.items.slice(0, visibleCount);
+  const hasMore = visibleCount < current.items.length;
+
+  function handleTabChange(nextTab: BackgroundTab) {
+    setActiveTab(nextTab);
+    setVisibleCount(pageSize);
+  }
+
+  useEffect(() => {
+    setVisibleCount(pageSize);
+  }, [pageSize]);
+
+  useEffect(() => {
+    if (!hasMore) return;
+    const target = sentinelRef.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) =>
+            Math.min(prev + pageSize, current.items.length)
+          );
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMore, pageSize, current.items.length, activeTab]);
+
   return (
     <div className="mt-6">
       {/* Three Tabs: Image, Video, Lower Thirds */}
@@ -150,7 +195,7 @@ export function BackgroundsTabs({
               type="button"
               role="tab"
               aria-selected={isSelected}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => handleTabChange(tab.key)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 ${
                 isSelected
                   ? "bg-brand text-on-brand shadow-sm"
@@ -179,16 +224,53 @@ export function BackgroundsTabs({
         aria-label={`${current.label} backgrounds`}
         className="mt-8"
       >
-        <h2 className="text-xs font-semibold tracking-[.18em] text-glow">
-          {current.label.toUpperCase()} ({current.count})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xs font-semibold tracking-[.18em] text-glow">
+            {current.label.toUpperCase()} ({current.count})
+          </h2>
+
+          {current.items.length > 0 && (
+            <span className="text-xs text-muted">
+              Showing {visibleItems.length} of {current.items.length}
+            </span>
+          )}
+        </div>
 
         {current.items.length > 0 ? (
-          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {current.items.map((item) => (
-              <BackgroundCard key={item.id} item={item} tab={current.key} />
-            ))}
-          </div>
+          <>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleItems.map((item) => (
+                <BackgroundCard key={item.id} item={item} tab={current.key} />
+              ))}
+            </div>
+
+            {hasMore && (
+              <div
+                ref={sentinelRef}
+                className="mt-8 flex flex-col items-center justify-center gap-3 py-4"
+              >
+                <div className="inline-flex items-center gap-2 text-xs text-muted">
+                  <Loader2 size={14} className="animate-spin text-brand dark:text-glow" />
+                  <span>Scroll for more {current.label.toLowerCase()}…</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleCount((prev) =>
+                      Math.min(prev + pageSize, current.items.length)
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-fg transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/60 hover:bg-surface2 active:scale-[0.98]"
+                >
+                  <span>
+                    Show more ({current.items.length - visibleItems.length} remaining)
+                  </span>
+                  <ChevronDown size={14} />
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <p className="mt-3 rounded-2xl border border-dashed border-line bg-surface/60 p-5 text-sm text-muted">
             No {current.label.toLowerCase()} assets found in Cloudinary folder{" "}
