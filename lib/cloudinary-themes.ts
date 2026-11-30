@@ -41,7 +41,7 @@ interface CloudinaryListResponse {
 
 class CloudinaryApiError extends Error {
   constructor(public status: number, body: string) {
-    super(`Cloudinary API error ${status}: ${body.slice(0, 200)}`);
+    super(`kelzstudio API error ${status}: ${body.slice(0, 200)}`);
   }
 }
 
@@ -57,7 +57,7 @@ function getCloudinaryConfig() {
   const apiSecret = (process.env.CLOUDINARY_API_SECRET || "").trim();
   if (!cloudName || !apiKey || !apiSecret) {
     throw new Error(
-      `Missing Cloudinary server credentials (cloudName=${Boolean(cloudName)}, apiKey=${Boolean(apiKey)}, apiSecret=${Boolean(apiSecret)}).`
+      `Missing kelzstudio server credentials (cloudName=${Boolean(cloudName)}, apiKey=${Boolean(apiKey)}, apiSecret=${Boolean(apiSecret)}).`
     );
   }
   return { cloudName, apiKey, apiSecret };
