@@ -273,7 +273,7 @@ export function BackgroundsTabs({
           </>
         ) : (
           <p className="mt-3 rounded-2xl border border-dashed border-line bg-surface/60 p-5 text-sm text-muted">
-            No {current.label.toLowerCase()} assets found in Cloudinary folder{" "}
+            No {current.label.toLowerCase()} assets found in kelzstudio folder{" "}
             <code className="font-mono text-fg">{current.emptyFolder}</code>.
           </p>
         )}
