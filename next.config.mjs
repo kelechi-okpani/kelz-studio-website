@@ -1,1 +1,16 @@
-const nextConfig = { images: { formats: ["image/avif","image/webp"] } }; export default nextConfig;
+const nextConfig = { images: {
+        
+       formats: ["image/avif","image/webp"],
+        remotePatterns: [
+        {
+            protocol: "https",
+            hostname: "res.cloudinary.com",
+            pathname: "/**",
+        },
+        ],
+    
+    } 
+};
+
+
+export default nextConfig;
