@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { getLiveThemeMedia } from "@/lib/cloudinary-themes";
 import { BackgroundsTabs } from "@/components/BackgroundsTabs";
 import { site } from "@/config/site";
@@ -9,27 +9,35 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title:
-    "Presentation Backgrounds, Motion Loops & Lower Thirds — KelzStudio",
+    "Free Presentation Backgrounds, Worship Videos & Lower Thirds — KelzStudio",
   description:
-    "Download free image backgrounds, motion video loops, and lower thirds for church slides, song lyrics, scriptures, events, and livestreams.",
+    "Download free presentation backgrounds, church worship backgrounds, looping video backgrounds, song lyric slides, Bible verse backgrounds, and lower thirds for live streams.",
   keywords: [
-    "presentation backgrounds",
-    "church slide backgrounds",
-    "worship backgrounds",
-    "motion loop backgrounds",
-    "video backgrounds for slides",
-    "lower thirds for livestream",
-    "song lyric backgrounds",
-    "scripture backgrounds",
     "free presentation backgrounds",
-    "KelzStudio backgrounds",
+    "presentation backgrounds",
+    "church backgrounds",
+    "worship backgrounds",
+    "free worship backgrounds",
+    "video backgrounds",
+    "moving backgrounds",
+    "looping backgrounds",
+    "slide backgrounds",
+    "powerpoint backgrounds",
+    "bible backgrounds",
+    "scripture backgrounds",
+    "lyric backgrounds",
+    "lower thirds",
+    "live stream lower thirds",
+    "obs lower thirds",
+    "church live stream graphics",
+    "event presentation backgrounds",
   ],
   ...(site.url ? { alternates: { canonical: "/media/backgrounds" } } : {}),
   openGraph: {
     title:
-      "Presentation Backgrounds, Motion Loops & Lower Thirds — KelzStudio",
+      "Free Presentation Backgrounds, Worship Videos & Lower Thirds — KelzStudio",
     description:
-      "Free image backgrounds, video motion loops, and lower thirds for church slides, events, and livestreams.",
+      "Download free presentation backgrounds, worship videos, scripture slides, and lower thirds for live streams and events.",
     type: "website",
   },
 };
@@ -37,16 +45,22 @@ export const metadata: Metadata = {
 export default async function BackgroundsPage() {
   const { imageThemes, videoThemes, lowerThirdThemes, error } =
     await getLiveThemeMedia();
-  const allItems = [...imageThemes, ...videoThemes, ...lowerThirdThemes];
 
-  const jsonLd = {
+  if (error) {
+    console.error("[backgrounds] theme media fetch failed:", error);
+  }
+
+  const allItems = [...imageThemes, ...videoThemes, ...lowerThirdThemes];
+  const isStillSyncing = Boolean(error) && allItems.length === 0;
+
+const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Presentation Backgrounds, Motion Loops & Lower Thirds",
+    name: "Free Presentation Backgrounds, Worship Videos & Lower Thirds",
     description:
-      "Download image backgrounds, motion video loops, and lower thirds for slides, church services, events, and livestreams.",
+      "Download free presentation backgrounds, church worship backgrounds, looping video backgrounds, song lyric slides, Bible verse backgrounds, and lower thirds for live streams.",
     keywords:
-      "presentation backgrounds, church slide backgrounds, worship backgrounds, motion loop backgrounds, lower thirds for livestream",
+      "free presentation backgrounds, church backgrounds, worship backgrounds, video backgrounds, moving backgrounds, slide backgrounds, bible backgrounds, lyric backgrounds, lower thirds, live stream lower thirds",
     hasPart: allItems.map((item, idx) => ({
       "@type": item.mediaType === "video" ? "VideoObject" : "ImageObject",
       position: idx + 1,
@@ -55,7 +69,6 @@ export default async function BackgroundsPage() {
       contentUrl: item.previewUrl,
     })),
   };
-
   return (
     <main className="relative overflow-x-clip">
       <script
@@ -88,13 +101,50 @@ export default async function BackgroundsPage() {
           </p>
         </header>
 
-        {error ? (
+        {isStillSyncing ? (
           <div
-            role="alert"
-            className="mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-300"
+            role="status"
+            aria-live="polite"
+            className="mt-6 rounded-2xl border border-line bg-surface/90 p-6 shadow-sm transition-all duration-300"
           >
-            <p className="font-semibold">Cloudinary fetch issue</p>
-            <p className="mt-1 break-all font-mono">{error}</p>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <Loader2
+                  size={20}
+                  className="mt-0.5 shrink-0 animate-spin text-fuchsia-500"
+                />
+                <div>
+                  <p className="text-sm font-semibold text-fg">
+                    Still loading backgrounds &amp; motion videos…
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    Our media library is taking a moment to respond. Please
+                    wait a second or refresh to load your image backgrounds,
+                    video loops, and lower thirds.
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                href="/media/backgrounds"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface2 px-3.5 py-2 text-xs font-semibold text-fg transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/60 hover:bg-surface active:scale-[0.98]"
+              >
+                <RefreshCw size={13} />
+                <span>Refresh</span>
+              </Link>
+            </div>
+          </div>
+        ) : error ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-6 flex items-center gap-2.5 rounded-2xl border border-line bg-surface/80 px-4 py-3 text-xs text-muted"
+          >
+            <Loader2 size={14} className="animate-spin text-fuchsia-500" />
+            <span>
+              Some backgrounds or videos are still finishing loading—showing
+              available items now.
+            </span>
           </div>
         ) : null}
 
@@ -105,7 +155,10 @@ export default async function BackgroundsPage() {
         />
 
         <div className="mt-12 border-t border-line pt-5 text-sm text-muted">
-          <Link href="/how-it-works/edit-theme" className="text-glow hover:underline">
+          <Link
+            href="/how-it-works/edit-theme"
+            className="text-glow hover:underline"
+          >
             How to use backgrounds &amp; lower thirds →
           </Link>
         </div>

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const TOKEN_DAYS = 7; // keep in sync with TOKEN_DAYS in lib/console/orders.ts
+const TOKEN_DAYS = 1; // keep in sync with TOKEN_DAYS in lib/console/orders.ts
 
 export default async function OrderPage({
   searchParams,
