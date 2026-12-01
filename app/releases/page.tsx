@@ -260,7 +260,7 @@ function Fallback({ reason }: { reason?: string }) {
           )}
         </div>
         <div className="mt-8">
-          {/* <DownloadGrid release={dl} /> */}
+          <DownloadGrid release={dl} />
         </div>
         <p className="mt-10 max-w-2xl text-muted">
           Detailed release notes and earlier versions will appear here as soon as
