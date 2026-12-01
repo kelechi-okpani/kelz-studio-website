@@ -150,7 +150,7 @@ export default async function Download() {
               )}
 
               <div data-dl-reveal className="mt-8">
-                {/* <DownloadGrid release={dl} /> */}
+                <DownloadGrid release={dl} />
               </div>
 
               {r && d.ok && (
